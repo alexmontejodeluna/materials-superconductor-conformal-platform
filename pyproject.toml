@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "supercon-materials-ai"
+version = "1.0.0"
+description = "Real-data UCI #464 Superconductivty Data (21,263 NIMS materials): chemical-system leakage audit, stoichiometry collisions, LOFO OOD detection, locally-scaled & Mondrian conformal prediction, and illustrative R&D screening."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+  {name = "Alejandro Montejo de Luna"}
+]
+dependencies = [
+  "numpy>=1.26",
+  "pydantic>=2.6",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "httpx>=0.27",
+]
+
+[project.scripts]
+supercon-ops = "supercon_materials_ai.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

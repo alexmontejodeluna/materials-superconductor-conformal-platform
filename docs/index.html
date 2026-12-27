@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Materials Superconductor Conformal Studio — UCI #464</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --navy: #0f172a;
+    --slate: #475569;
+    --blue: #2563eb;
+    --teal: #0d9488;
+    --amber: #d97706;
+    --red: #dc2626;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--navy); line-height: 1.5; }
+  header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 1.4rem 1.5rem 1.1rem; }
+  header h1 { margin: 0 0 .35rem; font-size: 1.45rem; }
+  header p { margin: 0; font-size: .92rem; color: #cbd5e1; }
+  .badge { display: inline-block; background: rgba(255,255,255,.16); padding: .18rem .55rem; border-radius: 999px; font-size: .74rem; margin-right: .35rem; margin-top: .5rem; }
+  nav.tabs { display: flex; flex-wrap: wrap; gap: .35rem; background: #fff; border-bottom: 1px solid var(--border); padding: .6rem 1rem; position: sticky; top: 0; z-index: 10; }
+  nav.tabs button { border: 1px solid var(--border); background: #f8fafc; color: var(--navy); padding: .45rem .8rem; border-radius: .5rem; cursor: pointer; font-size: .84rem; font-weight: 600; }
+  nav.tabs button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  main { max-width: 1180px; margin: 1.1rem auto 2.5rem; padding: 0 1rem; }
+  section.tab { display: none; }
+  section.tab.active { display: block; }
+  .grid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 1rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: .75rem; padding: 1rem 1.1rem; box-shadow: 0 1px 2px rgba(15,23,42,.04); margin-bottom: 1rem; }
+  .kpi-val { font-size: 1.55rem; font-weight: 800; color: var(--blue); }
+  .kpi-lbl { font-size: .78rem; color: var(--slate); text-transform: uppercase; letter-spacing: .04em; }
+  .warn { background: #fef3c7; border-left: 4px solid var(--amber); padding: .7rem .9rem; border-radius: .4rem; font-size: .86rem; margin: .7rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  th, td { text-align: left; padding: .48rem .55rem; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; font-weight: 700; color: var(--navy); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill-ok { background: #dcfce7; color: #166534; padding: .12rem .45rem; border-radius: 999px; font-size: .74rem; font-weight: 700; }
+  .pill-bad { background: #fee2e2; color: #991b1b; padding: .12rem .45rem; border-radius: 999px; font-size: .74rem; font-weight: 700; }
+  .bar-bg { background: #e2e8f0; border-radius: 4px; height: 10px; width: 100%; overflow: hidden; }
+  .bar-fill { background: var(--blue); height: 10px; border-radius: 4px; }
+  .sim-row { display: grid; grid-template-columns: 1fr 110px; gap: .6rem; align-items: center; margin-bottom: .5rem; }
+  input[type=range], select { width: 100%; }
+  .btn { background: var(--blue); color: #fff; border: none; padding: .5rem .9rem; border-radius: .45rem; cursor: pointer; font-weight: 600; font-size: .85rem; margin-right: .4rem; }
+  .btn.sec { background: var(--navy); }
+  footer { text-align: center; font-size: .78rem; color: var(--slate); padding: 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Materials Superconductor Conformal Studio (v1.0.0)</h1>
+  <p>UCI #464 Superconductivty Data (NIMS Japan, Hamidieh 2018) · Auditoría de fugas químicas, OOD y predicción conformal · Autor: Alejandro Montejo de Luna</p>
+  <div>
+    <span class="badge">21,263 materiales reales</span>
+    <span class="badge">0 filas sintéticas</span>
+    <span class="badge">CC BY 4.0</span>
+    <span class="badge">Offline · 0 CDN</span>
+    <span class="badge" id="hdr-ledger">Ledger SHA-256</span>
+  </div>
+</header>
+
+<nav class="tabs" id="tab-nav">
+  <button class="active" data-tab="t1">1. Resumen &amp; SQL</button>
+  <button data-tab="t2">2. Fugas &amp; LOFO</button>
+  <button data-tab="t3">3. Conformal Tc 90%</button>
+  <button data-tab="t4">4. Cribado LN2 ≥77 K</button>
+  <button data-tab="t5">5. Simulador Tc</button>
+  <button data-tab="t6">6. Explicabilidad &amp; Caso</button>
+  <button data-tab="t7">7. Guía 16 h &amp; Ética</button>
+</nav>
+
+<main>
+  <section id="t1" class="tab active">
+    <div class="grid" id="kpis-main"></div>
+    <div class="warn"><strong>Aviso científico honesto:</strong> Los 81 descriptores representan únicamente composición elemental media/ponderada; omiten estructura cristalina, presión externa y ruta de síntesis (ej. colisión <code>C / C1 / C60 / C70</code> y dispersión <code>60–185 K</code> en <code>H2S1</code>). Los costes de I+D son ilustrativos para docencia.</div>
+    <div class="card">
+      <h3>Aserciones SQL Medallion (Bronze → Silver → Gold)</h3>
+      <table id="tbl-sql"></table>
+    </div>
+    <div class="card">
+      <h3>Top dispersiones experimentales (misma fórmula química) &amp; Colisiones estequiométricas</h3>
+      <table id="tbl-poly"></table>
+      <p id="collisions-note" style="font-size:.85rem;color:var(--slate);margin-top:.7rem;"></p>
+    </div>
+  </section>
+
+  <section id="t2" class="tab">
+    <div class="card">
+      <h3>Escalera de fugas de 3 niveles (Raw → Formula-Dedup → Chem-System Grouped)</h3>
+      <table id="tbl-leak"></table>
+      <p id="cv-note" style="font-size:.86rem;color:var(--slate);margin-top:.7rem;"></p>
+    </div>
+    <div class="card">
+      <h3>Extrapolación Leave-One-Chemical-Family-Out &amp; Detector OOD PCA+Mahalanobis</h3>
+      <table id="tbl-lofo"></table>
+      <div class="warn"><strong>Hallazgo honesto:</strong> Todos los modelos fallan al extrapolar a familias completamente inéditas (<code>R² &lt; 0</code>). El detector PCA+Mahalanobis detecta bien <code>Cuprate</code> pero tiene un punto ciego severo en <code>Iron_Based</code>.</div>
+    </div>
+  </section>
+
+  <section id="t3" class="tab">
+    <div class="card">
+      <h3>Comparativa Conformal de Regresión Tc (objetivo 90%)</h3>
+      <label style="font-size:.85rem;">Filtrar familia química:
+        <select id="fam-filter" style="max-width:260px;display:inline-block;margin-left:.4rem;">
+          <option value="ALL">Todas las familias</option>
+        </select>
+      </label>
+      <table id="tbl-conf-reg" style="margin-top:.7rem;"></table>
+    </div>
+    <div class="card">
+      <h3>Error operativo por régimen de Tc &amp; suelo irreducible por polimorfismo</h3>
+      <table id="tbl-regimes"></table>
+      <p id="poly-floor" style="font-size:.85rem;color:var(--slate);margin-top:.6rem;"></p>
+    </div>
+  </section>
+
+  <section id="t4" class="tab">
+    <div class="card">
+      <h3>Cribado binario Nitrógeno Líquido (Tc ≥ 77 K): Marginal vs Mondrian 95%</h3>
+      <table id="tbl-ln2"></table>
+    </div>
+    <div class="card">
+      <h3>Simulador interactivo de presupuesto ilustrativo de I+D (NO precios reales)</h3>
+      <div class="sim-row"><label>Coste descubrimiento perdido Tc ≥ 77 K (€): <strong id="lbl-fn">12000</strong></label><input type="range" id="sl-fn" min="4000" max="30000" step="1000" value="12000"></div>
+      <div class="sim-row"><label>Coste síntesis + criostato por candidato (€): <strong id="lbl-fp">600</strong></label><input type="range" id="sl-fp" min="150" max="2000" step="50" value="600"></div>
+      <div class="sim-row"><label>Coste pre-cribado DFT conformal (€): <strong id="lbl-dft">45</strong></label><input type="range" id="sl-dft" min="10" max="300" step="5" value="45"></div>
+      <table id="tbl-eco" style="margin-top:.7rem;"></table>
+      <p style="font-size:.82rem;color:var(--slate);margin-top:.5rem;">*Supuesto transparente: la política Mondrian 95%+DFT asume que el pre-cribado DFT resuelve con precisión los conjuntos ambiguos <code>{&lt;77K, ≥77K}</code>.</p>
+    </div>
+  </section>
+
+  <section id="t5" class="tab">
+    <div class="card">
+      <h3>Simulador interactivo Ridge Tc (K) + Intervalo Mondrian 90% + Acción LN2 95%</h3>
+      <p style="font-size:.85rem;color:var(--slate);">Ajusta descriptores físicos clave (los restantes toman la media real de entrenamiento) y la familia química. Ejecuta el modelo lineal real <code>serving_model.json</code> en tu navegador.</p>
+      <div class="sim-row">
+        <label>Familia química (para ancho Mondrian 90%):</label>
+        <select id="sim-fam"></select>
+      </div>
+      <div id="sim-sliders"></div>
+      <div class="grid" id="sim-output" style="margin-top:.9rem;"></div>
+    </div>
+  </section>
+
+  <section id="t6" class="tab">
+    <div class="card">
+      <h3>Top-12 descriptores por importancia de permutación (ΔR² en sistemas inéditos)</h3>
+      <div id="perm-bars"></div>
+    </div>
+    <div class="card">
+      <h3>Caso de estudio real retenido (sistema químico nunca visto en entrenamiento)</h3>
+      <div id="case-box"></div>
+      <div style="margin-top:.9rem;">
+        <button class="btn" id="btn-dl-md">Descargar Informe Markdown</button>
+        <button class="btn sec" id="btn-dl-json">Descargar metrics.json</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="t7" class="tab">
+    <div class="card">
+      <h3>Hoja de ruta docente (16 h — FP Superior / Máster / Formación Ejecutiva)</h3>
+      <table>
+        <thead><tr><th>Sesión</th><th>Duración</th><th>Foco técnico y pedagógico</th></tr></thead>
+        <tbody>
+          <tr><td>S1 · Auditoría Medallion</td><td class="num">4 h</td><td>Ingesta UCI #464, alineamiento <code>train.csv</code>/<code>unique_m.csv</code>, duplicados, polimorfos y colisiones <code>C/C60</code>.</td></tr>
+          <tr><td>S2 · Escalera de Fugas</td><td class="num">4 h</td><td>Random vs Formula-Dedup vs Chem-System Grouped, CV 5-fold y límites LOFO/OOD.</td></tr>
+          <tr><td>S3 · Incertidumbre Conformal</td><td class="num">4 h</td><td>Split vs Locally-Scaled OOF vs Mondrian por familia química (cobertura vs anchura ±K).</td></tr>
+          <tr><td>S4 · I+D LN2 &amp; Gobernanza</td><td class="num">4 h</td><td>Platt, Mondrian binario 95%, economía Bayesiana ilustrativa, ledger SHA-256 y defensa oral.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Cita científica y trazabilidad</h3>
+      <p id="cite-text" style="font-size:.86rem;"></p>
+      <p id="ledger-text" style="font-size:.83rem;font-family:monospace;color:var(--slate);"></p>
+    </div>
+  </section>
+</main>
+<footer>Materials Superconductor Conformal Platform v1.0.0 · Autor: Alejandro Montejo de Luna · MIT License · Datos: UCI #464 (CC BY 4.0)</footer>
+
+<script>
+const DATA = {"metrics": {"platform": "materials-superconductor-conformal-platform", "version": "1.0.0", "author": "Alejandro Montejo de Luna", "dataset": {"source": "UCI #464 Superconductivty Data (NIMS SuperCon)", "source_url": "https://archive.ics.uci.edu/static/public/464/superconductivty+data.zip", "citation": "Hamidieh, K. (2018). A data-driven statistical model for predicting the critical temperature of a superconductor. Computational Materials Science, 154, 346-354. UCI Machine Learning Repository #464 (NIMS SuperCon). https://doi.org/10.24432/C53P47 (CC BY 4.0).", "raw_sha256": "87f4490d73390ff94ee01dbf0d7d32abc80b22f2c803d471765cfc46a9f6371e", "total_raw_rows": 21263, "synthetic_rows": 0, "n_features": 81, "n_element_columns": 86, "max_tc_alignment_diff": 0.0, "unique_formulas": 15542, "unique_chem_systems": 3365, "unique_canonical_stoichiometries": 15136, "exact_row_duplicates": 66, "repeated_formula_extra_rows": 5721, "repeated_formulas_count": 2261, "spread_gt_10k_count": 545, "spread_gt_30k_count": 126, "median_spread_repeated_k": 2.5, "p90_spread_repeated_k": 21.5, "proportional_stoich_collisions": 345, "collision_materials_affected": 717, "notable_collision_groups": [["C", "C1", "C60", "C70"], ["Ti0.5V0.5", "Ti1V1", "Ti50V50"], ["Pd2Sn1Y1", "Pd2Y1Sn1", "Y1Pd2Sn1"], ["Nb3Sn0.05Sn0.95", "Nb3Sn0.1Sn0.9", "Nb3Sn0.2Sn0.8", "Nb3Sn1"], ["Al0.1Si0.9V3", "V0.75Si0.225Al0.025", "V3Si0.9Al0.1"], ["Al0.25Nb0.75", "Al1Nb3", "Al25Nb75"]], "all_zero_elements": ["He", "Ne", "Ar", "Kr", "Xe", "Pm", "Po", "At", "Rn"], "tc_min_k": 0.00032, "tc_median_k": 18.6, "tc_max_k": 143.0, "ln2_77k_count": 2697, "ln2_77k_rate_pct": 17.35, "unconv_30k_count": 6278, "unconv_30k_rate_pct": 40.39, "family_summary": {"Cuprate": {"count": 7598, "pct": 48.89, "mean_tc_k": 58.79, "median_tc_k": 62.0, "max_tc_k": 143.0, "ln2_77k_count": 2686, "ln2_77k_rate_pct": 35.35}, "Iron_Based": {"count": 1249, "pct": 8.04, "mean_tc_k": 21.14, "median_tc_k": 19.0, "max_tc_k": 55.6, "ln2_77k_count": 0, "ln2_77k_rate_pct": 0.0}, "Boride_Carbide": {"count": 778, "pct": 5.01, "mean_tc_k": 12.57, "median_tc_k": 7.7, "max_tc_k": 41.4, "ln2_77k_count": 0, "ln2_77k_rate_pct": 0.0}, "Niobium_Alloy": {"count": 1041, "pct": 6.7, "mean_tc_k": 10.0, "median_tc_k": 9.02, "max_tc_k": 21.0, "ln2_77k_count": 0, "ln2_77k_rate_pct": 0.0}, "Other_Conventional": {"count": 4876, "pct": 31.37, "mean_tc_k": 5.1, "median_tc_k": 3.42, "max_tc_k": 122.5, "ln2_77k_count": 11, "ln2_77k_rate_pct": 0.23}}, "top_polymorph_spreads": [{"material": "H2S1", "chemical_family": "Other_Conventional", "n_measurements": 2, "tc_min_k": 60.0, "tc_max_k": 185.0, "tc_spread_k": 125.0, "tc_median_k": 122.5}, {"material": "Tl2Ba2Cu1O6", "chemical_family": "Cuprate", "n_measurements": 45, "tc_min_k": 10.0, "tc_max_k": 117.0, "tc_spread_k": 107.0, "tc_median_k": 61.0}, {"material": "Y1Ba2Cu3O7", "chemical_family": "Cuprate", "n_measurements": 110, "tc_min_k": 30.3, "tc_max_k": 130.0, "tc_spread_k": 99.7, "tc_median_k": 89.85}, {"material": "Bi2Sr2Ca1Cu2O", "chemical_family": "Cuprate", "n_measurements": 44, "tc_min_k": 14.6, "tc_max_k": 97.0, "tc_spread_k": 82.4, "tc_median_k": 83.85}, {"material": "Tl1Ba2Cu1O5", "chemical_family": "Cuprate", "n_measurements": 2, "tc_min_k": 15.0, "tc_max_k": 95.0, "tc_spread_k": 80.0, "tc_median_k": 55.0}, {"material": "Y1Ba2Cu3O6", "chemical_family": "Cuprate", "n_measurements": 5, "tc_min_k": 13.7, "tc_max_k": 91.1, "tc_spread_k": 77.4, "tc_median_k": 17.6}, {"material": "Bi2Sr2Ca1Cu2O8", "chemical_family": "Cuprate", "n_measurements": 80, "tc_min_k": 25.0, "tc_max_k": 99.0, "tc_spread_k": 74.0, "tc_median_k": 81.75}, {"material": "Y1Ba1.5Sr0.5Cu3O", "chemical_family": "Cuprate", "n_measurements": 4, "tc_min_k": 11.0, "tc_max_k": 84.0, "tc_spread_k": 73.0, "tc_median_k": 44.5}, {"material": "Hg1Ba2Cu1O4", "chemical_family": "Cuprate", "n_measurements": 28, "tc_min_k": 26.0, "tc_max_k": 98.0, "tc_spread_k": 72.0, "tc_median_k": 84.0}, {"material": "Ca0.285Sr0.665Cu1O2", "chemical_family": "Cuprate", "n_measurements": 3, "tc_min_k": 40.0, "tc_max_k": 110.0, "tc_spread_k": 70.0, "tc_median_k": 100.0}], "split_counts": {"train_chemsys_60": 9509, "cal_chemsys_20": 3008, "test_chemsys_20": 3025, "train_systems": 2017, "cal_systems": 674, "test_systems": 674, "chemsys_overlap_pairs": 0}, "raw_family_counts": {"Cuprate": 10532, "Other_Conventional": 6522, "Niobium_Alloy": 1314, "Boride_Carbide": 1153, "Iron_Based": 1742}}, "sql_assertions": [{"name": "bronze_total_21263", "value": 21263, "passed": true}, {"name": "exact_tc_alignment_zero_diff", "value": 0, "passed": true}, {"name": "gold_unique_formulas_15542", "value": 15542, "passed": true}, {"name": "zero_nulls_or_nonpositive_tc", "value": 0, "passed": true}, {"name": "zero_chemsys_overlap_splits", "value": 0, "passed": true}, {"name": "five_chemical_families_populated", "value": 5, "passed": true}, {"name": "nine_inert_elements_zero_mass", "value": 9, "passed": true}, {"name": "high_spread_polymorphs_audited", "value": 126, "passed": true}], "benchmark": {"leakage_ladder": {"level1_raw_random_gbt": {"n_train": 17010, "n_test": 4253, "formula_overlap_pct": 34.23, "chemsys_overlap_pct": 92.57, "rmse_k": 13.0, "mae_k": 8.9, "r2": 0.8566}, "level2_dedup_random_gbt": {"n_train": 12433, "n_test": 3109, "formula_overlap_pct": 0.0, "chemsys_overlap_pct": 89.03, "rmse_k": 13.75, "mae_k": 9.42, "r2": 0.835}, "level3_chemsys_grouped": {"n_train": 9509, "n_cal": 3008, "n_test": 3025, "formula_overlap_pct": 0.0, "chemsys_overlap_pct": 0.0, "mean_baseline": {"rmse_k": 31.8, "mae_k": 27.42, "r2": -0.0212}, "ridge_81": {"rmse_k": 18.17, "mae_k": 13.37, "r2": 0.6666}, "gbt_top20": {"rmse_k": 16.54, "mae_k": 11.12, "r2": 0.7237}, "gbt_81": {"rmse_k": 14.95, "mae_k": 10.0, "r2": 0.7742}}}, "cv_5fold_chemsys": {"ridge_81": {"r2_mean": 0.7114, "r2_std": 0.0099, "rmse_mean_k": 18.09, "rmse_std_k": 0.47}, "gbt_81": {"r2_mean": 0.8062, "r2_std": 0.019, "rmse_mean_k": 14.82, "rmse_std_k": 0.91, "mae_mean_k": 10.15}}, "lofo_extrapolation": {"Cuprate": {"n_test": 7598, "true_mean_k": 58.79, "pred_ridge_mean_k": 16.86, "pred_gbt_mean_k": 20.54, "ridge": {"rmse_k": 50.89, "mae_k": 42.58, "r2": -1.7104}, "gbt": {"rmse_k": 48.09, "mae_k": 39.57, "r2": -1.4206}, "ood_pca_mahal": {"auroc": 0.945, "flag_rate_at_5pct_fpr": 58.69, "median_in": 2.93, "median_ood": 3.87}}, "Iron_Based": {"n_test": 1249, "true_mean_k": 21.14, "pred_ridge_mean_k": 12.65, "pred_gbt_mean_k": 5.9, "ridge": {"rmse_k": 15.73, "mae_k": 12.47, "r2": -0.6207}, "gbt": {"rmse_k": 19.86, "mae_k": 15.97, "r2": -1.5832}, "ood_pca_mahal": {"auroc": 0.6441, "flag_rate_at_5pct_fpr": 0.0, "median_in": 2.82, "median_ood": 3.14}}, "Boride_Carbide": {"n_test": 778, "true_mean_k": 12.57, "pred_ridge_mean_k": 16.95, "pred_gbt_mean_k": 11.96, "ridge": {"rmse_k": 14.46, "mae_k": 12.01, "r2": -0.5297}, "gbt": {"rmse_k": 14.34, "mae_k": 10.89, "r2": -0.5041}, "ood_pca_mahal": {"auroc": 0.8075, "flag_rate_at_5pct_fpr": 5.66, "median_in": 2.78, "median_ood": 3.56}}, "Niobium_Alloy": {"n_test": 1041, "true_mean_k": 10.0, "pred_ridge_mean_k": 7.22, "pred_gbt_mean_k": 5.31, "ridge": {"rmse_k": 9.31, "mae_k": 7.09, "r2": -1.5091}, "gbt": {"rmse_k": 8.23, "mae_k": 6.48, "r2": -0.9593}, "ood_pca_mahal": {"auroc": 0.68, "flag_rate_at_5pct_fpr": 1.83, "median_in": 2.8, "median_ood": 3.19}}}, "conformal_regression_90": {"target_coverage_pct": 90.0, "split_constant": {"q_k": 22.33, "overall_coverage_pct": 87.87, "mean_width_k": 44.67, "by_family": {"Cuprate": {"n_test": 1423, "coverage_pct": 75.33, "mean_half_width_k": 22.33}, "Iron_Based": {"n_test": 271, "coverage_pct": 97.05, "mean_half_width_k": 22.33}, "Boride_Carbide": {"n_test": 147, "coverage_pct": 99.32, "mean_half_width_k": 22.33}, "Niobium_Alloy": {"n_test": 200, "coverage_pct": 100.0, "mean_half_width_k": 22.33}, "Other_Conventional": {"n_test": 984, "coverage_pct": 99.29, "mean_half_width_k": 22.33}}}, "locally_scaled_oof": {"q_norm": 1.802, "overall_coverage_pct": 87.67, "mean_width_k": 36.97, "by_family": {"Cuprate": {"n_test": 1423, "coverage_pct": 85.59, "mean_half_width_k": 28.01}, "Iron_Based": {"n_test": 271, "coverage_pct": 86.35, "mean_half_width_k": 14.46}, "Boride_Carbide": {"n_test": 147, "coverage_pct": 91.16, "mean_half_width_k": 12.64}, "Niobium_Alloy": {"n_test": 200, "coverage_pct": 70.5, "mean_half_width_k": 7.85}, "Other_Conventional": {"n_test": 984, "coverage_pct": 94.0, "mean_half_width_k": 8.85}}}, "mondrian_family": {"q_by_family_k": {"Boride_Carbide": 11.65, "Cuprate": 29.0, "Iron_Based": 15.92, "Niobium_Alloy": 8.82, "Other_Conventional": 8.45}, "overall_coverage_pct": 85.98, "mean_width_k": 37.94, "by_family": {"Cuprate": {"n_test": 1423, "coverage_pct": 85.03, "mean_half_width_k": 29.0}, "Iron_Based": {"n_test": 271, "coverage_pct": 86.72, "mean_half_width_k": 15.92}, "Boride_Carbide": {"n_test": 147, "coverage_pct": 80.95, "mean_half_width_k": 11.65}, "Niobium_Alloy": {"n_test": 200, "coverage_pct": 83.5, "mean_half_width_k": 8.82}, "Other_Conventional": {"n_test": 984, "coverage_pct": 88.41, "mean_half_width_k": 8.45}}}}, "ln2_screening_77k": {"threshold_k": 77.0, "test_n": 3025, "test_positive_count": 423, "test_positive_rate_pct": 13.98, "irls_platt": {"roc_auc": 0.9414, "pr_auc": 0.6835, "ece": 0.0229, "ece_raw": 0.0402, "brier": 0.0677}, "gbt_platt": {"roc_auc": 0.9466, "pr_auc": 0.7066, "ece": 0.0195, "ece_raw": 0.0354, "brier": 0.0643}, "conformal_95_marginal": {"alpha": 0.05, "target_coverage_pct": 95.0, "mondrian": false, "empty_set_policy": "ESCALATE_TO_DFT_PRESCREEN", "q0": 0.6031, "q1": 0.6031, "overall_coverage_pct": 94.35, "coverage_y0_pct": 97.16, "coverage_y1_pct": 77.07, "hitl_dft_pct": 8.53, "empty_set_pct": 0.0}, "conformal_95_mondrian": {"alpha": 0.05, "target_coverage_pct": 95.0, "mondrian": true, "empty_set_policy": "ESCALATE_TO_DFT_PRESCREEN", "q0": 0.4663, "q1": 0.8876, "overall_coverage_pct": 94.02, "coverage_y0_pct": 93.47, "coverage_y1_pct": 97.4, "hitl_dft_pct": 16.17, "empty_set_pct": 0.0}}}, "economics": {"disclaimer": "Tarifas ilustrativas de I+D para docencia y simulación (€12,000 descubrimiento Tc≥77K perdido, €600 síntesis/criostato por candidato, €45 pre-cribado DFT conformal); NO son precios reales de laboratorio. La política Mondrian+HITL supone que el pre-cribado DFT resuelve con precisión los conjuntos ambiguos {0,1}.", "assumptions": {"test_candidates": 3025, "test_ln2_positives": 423, "missed_ln2_eur": 12000.0, "synthesis_test_eur": 600.0, "dft_prescreen_eur": 45.0, "bayes_p_star": 0.05}, "policies": {"synthesize_none": {"policy": "synthesize_none", "lab_tests_run": 0, "dft_prescreens": 0, "missed_ln2_fn": 423, "ln2_recall_pct": 0.0, "total_cost_eur": 5076000.0, "cost_per_1k_eur": 1678016.53}, "synthesize_all": {"policy": "synthesize_all", "lab_tests_run": 3025, "dft_prescreens": 0, "missed_ln2_fn": 0, "ln2_recall_pct": 100.0, "total_cost_eur": 1815000.0, "cost_per_1k_eur": 600000.0}, "cuprate_heuristic": {"policy": "cuprate_heuristic", "lab_tests_run": 1423, "dft_prescreens": 0, "missed_ln2_fn": 2, "ln2_recall_pct": 99.53, "total_cost_eur": 877800.0, "cost_per_1k_eur": 290181.82}, "gbt_050": {"policy": "gbt_050", "lab_tests_run": 410, "dft_prescreens": 0, "missed_ln2_fn": 152, "ln2_recall_pct": 64.07, "total_cost_eur": 2070000.0, "cost_per_1k_eur": 684297.52}, "irls_bayes_pstar": {"policy": "irls_bayes_pstar", "lab_tests_run": 1135, "dft_prescreens": 0, "missed_ln2_fn": 8, "ln2_recall_pct": 98.11, "total_cost_eur": 777000.0, "cost_per_1k_eur": 256859.5}, "gbt_bayes_pstar": {"policy": "gbt_bayes_pstar", "lab_tests_run": 1072, "dft_prescreens": 0, "missed_ln2_fn": 7, "ln2_recall_pct": 98.35, "total_cost_eur": 727200.0, "cost_per_1k_eur": 240396.69}, "gbt_mondrian95_hitl": {"policy": "gbt_mondrian95_hitl", "lab_tests_run": 459, "dft_prescreens": 489, "missed_ln2_fn": 11, "ln2_recall_pct": 97.4, "total_cost_eur": 429405.0, "cost_per_1k_eur": 141952.07}}}, "equity": {"note": "Auditoría de consistencia científica por familia química y régimen de Tc (sin atributos humanos protegidos).", "by_chemical_family": [{"chemical_family": "Cuprate", "n_test": 1423, "true_mean_k": 54.79, "rmse_k": 20.27, "mae_k": 15.38, "r2": 0.536, "split_cov_pct": 75.33, "scaled_cov_pct": 85.59, "mondrian_cov_pct": 85.03, "mondrian_hw_k": 29.0}, {"chemical_family": "Iron_Based", "n_test": 271, "true_mean_k": 20.18, "rmse_k": 10.52, "mae_k": 8.32, "r2": 0.2202, "split_cov_pct": 97.05, "scaled_cov_pct": 86.35, "mondrian_cov_pct": 86.72, "mondrian_hw_k": 15.92}, {"chemical_family": "Boride_Carbide", "n_test": 147, "true_mean_k": 15.42, "rmse_k": 8.51, "mae_k": 6.91, "r2": 0.5807, "split_cov_pct": 99.32, "scaled_cov_pct": 91.16, "mondrian_cov_pct": 80.95, "mondrian_hw_k": 11.65}, {"chemical_family": "Niobium_Alloy", "n_test": 200, "true_mean_k": 11.72, "rmse_k": 6.39, "mae_k": 5.48, "r2": 0.0841, "split_cov_pct": 100.0, "scaled_cov_pct": 70.5, "mondrian_cov_pct": 83.5, "mondrian_hw_k": 8.82}, {"chemical_family": "Other_Conventional", "n_test": 984, "true_mean_k": 4.85, "rmse_k": 6.63, "mae_k": 4.05, "r2": 0.0002, "split_cov_pct": 99.29, "scaled_cov_pct": 94.0, "mondrian_cov_pct": 88.41, "mondrian_hw_k": 8.45}], "by_tc_regime": [{"regime": "Cryogenic (<10 K)", "n_test": 1148, "mae_k": 4.64, "rmse_k": 8.16, "bias_k": 3.58, "mondrian_cov_pct": 91.2, "split_cov_pct": 98.69}, {"regime": "Intermediate (10-30 K)", "n_test": 738, "mae_k": 11.14, "rmse_k": 16.94, "bias_k": 4.93, "mondrian_cov_pct": 80.08, "split_cov_pct": 85.37}, {"regime": "High-Tc (30-77 K)", "n_test": 716, "mae_k": 14.09, "rmse_k": 17.47, "bias_k": 4.59, "mondrian_cov_pct": 82.96, "split_cov_pct": 81.42}, {"regime": "Liquid-N2 (>=77 K)", "n_test": 423, "mae_k": 15.62, "rmse_k": 20.02, "bias_k": -13.98, "mondrian_cov_pct": 87.23, "split_cov_pct": 73.76}], "polymorph_uncertainty_floor": {"test_mae_k": 10.0, "repeated_formula_median_spread_k": 2.5, "repeated_formula_p90_spread_k": 21.5, "note": "Incluso un oráculo perfecto basado solo en composición tendría dispersión irreducible cuando la misma fórmula presenta distintos polimorfos, dopajes de oxígeno o presiones."}}, "explainability": {"base_r2": 0.7742, "permutation_ranking": [{"feature": "range_atomic_radius", "r2_drop": 0.13206}, {"feature": "wtd_std_ThermalConductivity", "r2_drop": 0.07379}, {"feature": "wtd_mean_Valence", "r2_drop": 0.05014}, {"feature": "wtd_entropy_ThermalConductivity", "r2_drop": 0.02547}, {"feature": "std_atomic_mass", "r2_drop": 0.02378}, {"feature": "wtd_mean_ThermalConductivity", "r2_drop": 0.01922}, {"feature": "wtd_std_ElectronAffinity", "r2_drop": 0.01723}, {"feature": "wtd_gmean_ElectronAffinity", "r2_drop": 0.0143}, {"feature": "range_atomic_mass", "r2_drop": 0.00755}, {"feature": "std_Valence", "r2_drop": 0.00555}, {"feature": "gmean_Valence", "r2_drop": 0.00478}, {"feature": "std_FusionHeat", "r2_drop": 0.00412}], "case_study": {"material_id": "MAT-05007", "material": "Ge0.4Cu0.6Sr2Ca1.7Y0.3Cu3O9.3", "chem_system": "O-Ca-Cu-Ge-Sr-Y", "chemical_family": "Cuprate", "n_measurements": 1, "true_tc_k": 77.0, "pred_tc_gbt_k": 63.31, "pred_tc_ridge_k": 75.25, "mondrian_90_interval_k": [34.31, 92.32], "mondrian_90_covered": true, "ln2_prob_gbt": 0.351, "ln2_prob_irls": 0.1121, "ln2_naive_050_decision": "<77K", "ln2_mondrian_95_set": ["<77K", ">=77K"], "top_contributions": [{"feature": "wtd_mean_atomic_radius", "value": 106.9249, "ridge_delta_k": -19.02}, {"feature": "entropy_atomic_mass", "value": 1.6848, "ridge_delta_k": -16.05}, {"feature": "range_fie", "value": 764.1, "ridge_delta_k": 11.48}, {"feature": "wtd_gmean_atomic_radius", "value": 86.6487, "ridge_delta_k": 10.65}, {"feature": "wtd_entropy_FusionHeat", "value": 1.4031, "ridge_delta_k": 10.23}, {"feature": "wtd_mean_ThermalConductivity", "value": 108.6328, "ridge_delta_k": 10.04}]}}, "charts": ["supercon_leakage_and_lofo.png", "supercon_conformal_and_ln2.png", "supercon_regimes_and_case.png"], "ledger": {"valid": true, "rows": 55, "head_hash": "de13089157abff42f67bfeb7dafd3c4b28188e6e92e670fdc60dd47e421df548"}}, "serving": {"feature_names": ["number_of_elements", "mean_atomic_mass", "wtd_mean_atomic_mass", "gmean_atomic_mass", "wtd_gmean_atomic_mass", "entropy_atomic_mass", "wtd_entropy_atomic_mass", "range_atomic_mass", "wtd_range_atomic_mass", "std_atomic_mass", "wtd_std_atomic_mass", "mean_fie", "wtd_mean_fie", "gmean_fie", "wtd_gmean_fie", "entropy_fie", "wtd_entropy_fie", "range_fie", "wtd_range_fie", "std_fie", "wtd_std_fie", "mean_atomic_radius", "wtd_mean_atomic_radius", "gmean_atomic_radius", "wtd_gmean_atomic_radius", "entropy_atomic_radius", "wtd_entropy_atomic_radius", "range_atomic_radius", "wtd_range_atomic_radius", "std_atomic_radius", "wtd_std_atomic_radius", "mean_Density", "wtd_mean_Density", "gmean_Density", "wtd_gmean_Density", "entropy_Density", "wtd_entropy_Density", "range_Density", "wtd_range_Density", "std_Density", "wtd_std_Density", "mean_ElectronAffinity", "wtd_mean_ElectronAffinity", "gmean_ElectronAffinity", "wtd_gmean_ElectronAffinity", "entropy_ElectronAffinity", "wtd_entropy_ElectronAffinity", "range_ElectronAffinity", "wtd_range_ElectronAffinity", "std_ElectronAffinity", "wtd_std_ElectronAffinity", "mean_FusionHeat", "wtd_mean_FusionHeat", "gmean_FusionHeat", "wtd_gmean_FusionHeat", "entropy_FusionHeat", "wtd_entropy_FusionHeat", "range_FusionHeat", "wtd_range_FusionHeat", "std_FusionHeat", "wtd_std_FusionHeat", "mean_ThermalConductivity", "wtd_mean_ThermalConductivity", "gmean_ThermalConductivity", "wtd_gmean_ThermalConductivity", "entropy_ThermalConductivity", "wtd_entropy_ThermalConductivity", "range_ThermalConductivity", "wtd_range_ThermalConductivity", "std_ThermalConductivity", "wtd_std_ThermalConductivity", "mean_Valence", "wtd_mean_Valence", "gmean_Valence", "wtd_gmean_Valence", "entropy_Valence", "wtd_entropy_Valence", "range_Valence", "wtd_range_Valence", "std_Valence", "wtd_std_Valence"], "ridge_reg": {"mean": [4.284467, 88.661437, 73.436611, 72.308053, 59.249247, 1.209098, 1.093414, 117.702689, 34.42235, 45.033237, 41.375604, 762.552208, 864.049494, 731.486855, 827.221423, 1.342426, 0.946727, 570.592365, 488.493973, 212.098492, 221.031622, 159.652553, 136.114392, 146.354184, 122.518115, 1.312931, 1.154324, 139.488905, 54.082876, 51.063806, 51.959119, 6197.781172, 5331.538711, 3543.638832, 3176.818451, 1.11881, 0.880574, 8880.235293, 3027.181171, 3485.972875, 3351.650194, 76.083993, 92.02171, 53.646005, 71.188243, 1.107951, 0.784229, 122.262543, 59.244717, 49.145404, 44.826192, 14.065006, 13.728743, 10.056805, 10.069609, 1.143501, 0.937654, 20.942185, 8.311666, 8.139013, 7.619845, 89.34465, 83.992168, 30.143879, 27.766402, 0.7703, 0.554224, 254.129063, 64.588373, 98.853314, 98.087275, 3.226066, 3.152902, 3.077987, 3.054542, 1.335958, 1.076034, 2.141866, 1.530959, 0.875763, 0.685405], "std": [1.485568, 28.955269, 33.279759, 30.579847, 36.475299, 0.357214, 0.407437, 53.435746, 27.511629, 19.37986, 19.356224, 84.819036, 144.124269, 75.676221, 120.29938, 0.372101, 0.339596, 313.293265, 218.120001, 109.505293, 128.265621, 19.588944, 28.946572, 21.534894, 36.152994, 0.365812, 0.413471, 67.565454, 36.604595, 22.68963, 25.383411, 2833.897138, 3198.103444, 3689.83703, 3944.720213, 0.331521, 0.320075, 4065.425884, 2414.178334, 1645.932853, 1570.710919, 27.068867, 31.421298, 28.277949, 30.741899, 0.335874, 0.283154, 58.595082, 27.326935, 21.447667, 20.333761, 10.366267, 13.548796, 9.460463, 12.513942, 0.366824, 0.375225, 19.644861, 10.948101, 8.213074, 7.211834, 38.652589, 47.010458, 34.207621, 40.38337, 0.313816, 0.318773, 156.818755, 44.260259, 58.168632, 63.92041, 1.033488, 1.193509, 1.036531, 1.176427, 0.38476, 0.386301, 1.222946, 1.004393, 0.473275, 0.452096], "intercept": 35.270349, "coef": [-3.694072, 9.762526, -8.83885, -2.247689, 3.276874, -12.054984, 6.336287, 9.438883, 0.714978, -5.218139, -2.08575, 3.481091, 0.898752, -0.45303, 0.134443, 5.921851, 7.097523, 18.583923, 4.549606, -14.168208, -4.811701, 6.10379, 18.863457, -11.912343, -10.729168, -4.975253, 9.590457, 15.33546, -3.638653, -19.748875, 10.491573, -7.575285, -6.445314, 1.939925, 11.628586, 8.003992, -11.319697, -5.671873, -1.223097, 8.751596, -1.953218, -2.844977, 16.866257, 2.948884, -16.286042, -0.188095, -4.797588, -13.50841, -4.61859, 16.348743, -7.9833, 0.861795, -4.432449, -2.512733, 4.86724, -2.295059, 8.247167, -7.684931, 2.717423, 2.961772, 1.138945, 0.09427, 19.151673, -3.681004, -8.969261, 1.57878, 1.386009, -8.37028, -8.486898, 7.441436, 4.962947, -3.954714, -1.758871, 6.159919, -1.369565, 5.899047, -12.014359, 6.569216, 2.265258, -1.925522, -6.510327]}, "irls_ln2": {"mean": [4.284467, 88.661437, 73.436611, 72.308053, 59.249247, 1.209098, 1.093414, 117.702689, 34.42235, 45.033237, 41.375604, 762.552208, 864.049494, 731.486855, 827.221423, 1.342426, 0.946727, 570.592365, 488.493973, 212.098492, 221.031622, 159.652553, 136.114392, 146.354184, 122.518115, 1.312931, 1.154324, 139.488905, 54.082876, 51.063806, 51.959119, 6197.781172, 5331.538711, 3543.638832, 3176.818451, 1.11881, 0.880574, 8880.235293, 3027.181171, 3485.972875, 3351.650194, 76.083993, 92.02171, 53.646005, 71.188243, 1.107951, 0.784229, 122.262543, 59.244717, 49.145404, 44.826192, 14.065006, 13.728743, 10.056805, 10.069609, 1.143501, 0.937654, 20.942185, 8.311666, 8.139013, 7.619845, 89.34465, 83.992168, 30.143879, 27.766402, 0.7703, 0.554224, 254.129063, 64.588373, 98.853314, 98.087275, 3.226066, 3.152902, 3.077987, 3.054542, 1.335958, 1.076034, 2.141866, 1.530959, 0.875763, 0.685405], "std": [1.485568, 28.955269, 33.279759, 30.579847, 36.475299, 0.357214, 0.407437, 53.435746, 27.511629, 19.37986, 19.356224, 84.819036, 144.124269, 75.676221, 120.29938, 0.372101, 0.339596, 313.293265, 218.120001, 109.505293, 128.265621, 19.588944, 28.946572, 21.534894, 36.152994, 0.365812, 0.413471, 67.565454, 36.604595, 22.68963, 25.383411, 2833.897138, 3198.103444, 3689.83703, 3944.720213, 0.331521, 0.320075, 4065.425884, 2414.178334, 1645.932853, 1570.710919, 27.068867, 31.421298, 28.277949, 30.741899, 0.335874, 0.283154, 58.595082, 27.326935, 21.447667, 20.333761, 10.366267, 13.548796, 9.460463, 12.513942, 0.366824, 0.375225, 19.644861, 10.948101, 8.213074, 7.211834, 38.652589, 47.010458, 34.207621, 40.38337, 0.313816, 0.318773, 156.818755, 44.260259, 58.168632, 63.92041, 1.033488, 1.193509, 1.036531, 1.176427, 0.38476, 0.386301, 1.222946, 1.004393, 0.473275, 0.452096], "weights": [-6.6615, 0.131857, 0.229023, -0.327892, -0.077571, -0.156034, -0.060814, -0.092374, 0.368435, -0.115368, 0.785119, 0.554688, -0.160514, 0.070982, 0.102901, 0.292804, 0.102707, 0.19864, 0.290759, 0.330522, -0.459016, -0.420914, -0.081425, 0.413502, -0.192516, 0.166953, 0.035818, -0.212833, 1.029758, -0.475445, 0.1971, 0.765992, -0.535265, -0.747464, -0.222757, -0.137172, -0.085257, -0.889156, 0.127683, -0.33546, 0.238659, -0.377311, 0.107153, -0.241291, -0.155143, -0.677121, 0.159022, -0.207936, -0.256176, -0.085133, 0.482906, 0.279473, 0.426221, 0.072956, 0.179288, -0.06414, 0.434554, 0.761566, -0.082321, -0.209561, 0.021039, -0.161986, 0.324721, 0.830409, -0.412451, -0.314449, -0.340413, 0.269346, 0.202211, 0.213491, 0.538074, 0.763665, -0.181703, -0.20441, -0.255094, -0.279257, -0.039494, -0.520242, -0.022375, 0.245113, 0.093817, -0.179995], "platt_a": 1.439897, "platt_b": -0.325464}, "mondrian_90_q_by_family_k": {"Boride_Carbide": 11.6458, "Cuprate": 29.0041, "Iron_Based": 15.922, "Niobium_Alloy": 8.824, "Other_Conventional": 8.448}, "ln2_mondrian_95": {"q0": 0.466336, "q1": 0.887621}}};
+const M = DATA.metrics;
+const S = DATA.serving;
+const DS = M.dataset;
+const B = M.benchmark;
+
+document.querySelectorAll('#tab-nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#tab-nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section.tab').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+document.getElementById('hdr-ledger').textContent = `Ledger SHA-256: ${M.ledger.rows} eventos (${M.ledger.valid ? 'OK' : 'FAIL'})`;
+
+// Tab 1
+const ll = B.leakage_ladder;
+const cr = B.conformal_regression_90;
+const ln2 = B.ln2_screening_77k;
+document.getElementById('kpis-main').innerHTML = [
+  [DS.total_raw_rows.toLocaleString('es-ES'), 'Registros reales (0 sintéticos)'],
+  [DS.unique_formulas.toLocaleString('es-ES'), `Fórmulas únicas · ${DS.unique_chem_systems} sistemas`],
+  [`${ll.level3_chemsys_grouped.gbt_81.r2}`, `R² GBT limpio (${ll.level3_chemsys_grouped.gbt_81.rmse_k} K)`],
+  [`${ln2.conformal_95_mondrian.coverage_y1_pct}%`, 'Cobertura LN2 y=1 Mondrian 95%'],
+].map(([v, l]) => `<div class="card" style="margin:0;"><div class="kpi-val">${v}</div><div class="kpi-lbl">${l}</div></div>`).join('');
+
+document.getElementById('tbl-sql').innerHTML =
+  '<thead><tr><th>Aserción SQL</th><th class="num">Valor</th><th>Estado</th></tr></thead><tbody>' +
+  M.sql_assertions.map(a => `<tr><td><code>${a.name}</code></td><td class="num">${a.value}</td><td><span class="${a.passed ? 'pill-ok' : 'pill-bad'}">${a.passed ? 'PASS' : 'FAIL'}</span></td></tr>`).join('') +
+  '</tbody>';
+
+document.getElementById('tbl-poly').innerHTML =
+  '<thead><tr><th>Fórmula</th><th>Familia</th><th class="num">n</th><th class="num">Mín (K)</th><th class="num">Máx (K)</th><th class="num">Rango (K)</th></tr></thead><tbody>' +
+  DS.top_polymorph_spreads.slice(0, 7).map(p => `<tr><td><code>${p.material}</code></td><td>${p.chemical_family}</td><td class="num">${p.n_measurements}</td><td class="num">${p.tc_min_k}</td><td class="num">${p.tc_max_k}</td><td class="num"><strong>${p.tc_spread_k}</strong></td></tr>`).join('') +
+  '</tbody>';
+
+document.getElementById('collisions-note').innerHTML =
+  `<strong>Colisiones estequiométricas proporcionales:</strong> ${DS.proportional_stoich_collisions} grupos (${DS.collision_materials_affected} fórmulas). Ejemplos reales: ` +
+  DS.notable_collision_groups.slice(0, 4).map(g => `<code>${g.join(' = ')}</code>`).join(' · ');
+
+// Tab 2
+document.getElementById('tbl-leak').innerHTML =
+  '<thead><tr><th>Nivel</th><th>Overlap Fórmula</th><th>Overlap Sistema</th><th class="num">RMSE (K)</th><th class="num">MAE (K)</th><th class="num">R²</th></tr></thead><tbody>' +
+  [
+    ['L1 · Raw Random GBT', ll.level1_raw_random_gbt.formula_overlap_pct + '%', ll.level1_raw_random_gbt.chemsys_overlap_pct + '%', ll.level1_raw_random_gbt.rmse_k, ll.level1_raw_random_gbt.mae_k, ll.level1_raw_random_gbt.r2],
+    ['L2 · Formula-Dedup Random GBT', '0%', ll.level2_dedup_random_gbt.chemsys_overlap_pct + '%', ll.level2_dedup_random_gbt.rmse_k, ll.level2_dedup_random_gbt.mae_k, ll.level2_dedup_random_gbt.r2],
+    ['L3 · Chem-System Ridge-81', '0%', '0%', ll.level3_chemsys_grouped.ridge_81.rmse_k, ll.level3_chemsys_grouped.ridge_81.mae_k, ll.level3_chemsys_grouped.ridge_81.r2],
+    ['L3 · Chem-System GBT-Top20', '0%', '0%', ll.level3_chemsys_grouped.gbt_top20.rmse_k, ll.level3_chemsys_grouped.gbt_top20.mae_k, ll.level3_chemsys_grouped.gbt_top20.r2],
+    ['L3 · Chem-System GBT-81', '0%', '0%', ll.level3_chemsys_grouped.gbt_81.rmse_k, ll.level3_chemsys_grouped.gbt_81.mae_k, ll.level3_chemsys_grouped.gbt_81.r2],
+  ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td class="num"><strong>${r[5]}</strong></td></tr>`).join('') +
+  '</tbody>';
+
+const cv = B.cv_5fold_chemsys;
+document.getElementById('cv-note').textContent =
+  `5-Fold GroupKFold CV (chem_system): Ridge-81 R² ${cv.ridge_81.r2_mean} ± ${cv.ridge_81.r2_std} (RMSE ${cv.ridge_81.rmse_mean_k} K) · GBT-81 R² ${cv.gbt_81.r2_mean} ± ${cv.gbt_81.r2_std} (RMSE ${cv.gbt_81.rmse_mean_k} K, MAE ${cv.gbt_81.mae_mean_k} K).`;
+
+document.getElementById('tbl-lofo').innerHTML =
+  '<thead><tr><th>Familia retenida</th><th class="num">n</th><th class="num">Media real (K)</th><th class="num">Ridge RMSE / R²</th><th class="num">GBT RMSE / R²</th><th class="num">OOD AUROC</th><th class="num">Flag @5% FPR</th></tr></thead><tbody>' +
+  Object.entries(B.lofo_extrapolation).map(([f, d]) =>
+    `<tr><td><strong>${f}</strong></td><td class="num">${d.n_test}</td><td class="num">${d.true_mean_k}</td><td class="num">${d.ridge.rmse_k} / ${d.ridge.r2}</td><td class="num">${d.gbt.rmse_k} / ${d.gbt.r2}</td><td class="num">${d.ood_pca_mahal.auroc}</td><td class="num">${d.ood_pca_mahal.flag_rate_at_5pct_fpr}%</td></tr>`
+  ).join('') + '</tbody>';
+
+// Tab 3
+const fams = M.equity.by_chemical_family.map(r => r.chemical_family);
+const ff = document.getElementById('fam-filter');
+fams.forEach(f => { const o = document.createElement('option'); o.value = f; o.textContent = f; ff.appendChild(o); });
+function renderConfReg() {
+  const sel = ff.value;
+  const rows = fams.filter(f => sel === 'ALL' || f === sel);
+  document.getElementById('tbl-conf-reg').innerHTML =
+    '<thead><tr><th>Familia</th><th class="num">n_test</th><th class="num">Split (±' + cr.split_constant.q_k + ' K)</th><th class="num">Scaled OOF</th><th class="num">Mondrian Family</th></tr></thead><tbody>' +
+    rows.map(f => {
+      const s = cr.split_constant.by_family[f];
+      const sc = cr.locally_scaled_oof.by_family[f];
+      const mo = cr.mondrian_family.by_family[f];
+      return `<tr><td><strong>${f}</strong></td><td class="num">${mo.n_test}</td><td class="num">${s.coverage_pct}% (±${s.mean_half_width_k} K)</td><td class="num">${sc.coverage_pct}% (±${sc.mean_half_width_k} K)</td><td class="num"><strong>${mo.coverage_pct}% (±${mo.mean_half_width_k} K)</strong></td></tr>`;
+    }).join('') +
+    `<tr><td><em>Global</em></td><td class="num"><em>${ll.level3_chemsys_grouped.n_test}</em></td><td class="num">${cr.split_constant.overall_coverage_pct}% (ancho ${cr.split_constant.mean_width_k} K)</td><td class="num">${cr.locally_scaled_oof.overall_coverage_pct}% (ancho ${cr.locally_scaled_oof.mean_width_k} K)</td><td class="num"><strong>${cr.mondrian_family.overall_coverage_pct}% (ancho ${cr.mondrian_family.mean_width_k} K)</strong></td></tr></tbody>`;
+}
+ff.addEventListener('change', renderConfReg);
+renderConfReg();
+
+document.getElementById('tbl-regimes').innerHTML =
+  '<thead><tr><th>Régimen Tc</th><th class="num">n_test</th><th class="num">MAE (K)</th><th class="num">Sesgo (K)</th><th class="num">Cob. Split</th><th class="num">Cob. Mondrian</th></tr></thead><tbody>' +
+  M.equity.by_tc_regime.map(r => `<tr><td>${r.regime}</td><td class="num">${r.n_test}</td><td class="num">${r.mae_k}</td><td class="num">${r.bias_k}</td><td class="num">${r.split_cov_pct}%</td><td class="num">${r.mondrian_cov_pct}%</td></tr>`).join('') + '</tbody>';
+const pf = M.equity.polymorph_uncertainty_floor;
+document.getElementById('poly-floor').textContent =
+  `Suelo irreducible por polimorfismo: MAE de test = ${pf.test_mae_k} K vs dispersión mediana de fórmulas repetidas = ${pf.repeated_formula_median_spread_k} K (P90 = ${pf.repeated_formula_p90_spread_k} K).`;
+
+// Tab 4
+document.getElementById('tbl-ln2').innerHTML =
+  '<thead><tr><th>Método / Modelo</th><th class="num">ROC / Cob. y=0</th><th class="num">PR / Cob. y=1</th><th class="num">ECE / HITL DFT</th><th class="num">Vacíos</th></tr></thead><tbody>' +
+  `<tr><td>IRLS + Platt</td><td class="num">${ln2.irls_platt.roc_auc}</td><td class="num">${ln2.irls_platt.pr_auc}</td><td class="num">${ln2.irls_platt.ece}</td><td class="num">—</td></tr>` +
+  `<tr><td>GBT + Platt</td><td class="num">${ln2.gbt_platt.roc_auc}</td><td class="num">${ln2.gbt_platt.pr_auc}</td><td class="num">${ln2.gbt_platt.ece}</td><td class="num">—</td></tr>` +
+  `<tr><td>Conformal Marginal 95%</td><td class="num">${ln2.conformal_95_marginal.coverage_y0_pct}%</td><td class="num">${ln2.conformal_95_marginal.coverage_y1_pct}%</td><td class="num">${ln2.conformal_95_marginal.hitl_dft_pct}%</td><td class="num">${ln2.conformal_95_marginal.empty_set_pct}%</td></tr>` +
+  `<tr><td><strong>Conformal Mondrian 95%</strong></td><td class="num"><strong>${ln2.conformal_95_mondrian.coverage_y0_pct}%</strong></td><td class="num"><strong>${ln2.conformal_95_mondrian.coverage_y1_pct}%</strong></td><td class="num">${ln2.conformal_95_mondrian.hitl_dft_pct}%</td><td class="num">${ln2.conformal_95_mondrian.empty_set_pct}%</td></tr></tbody>`;
+
+const pols = M.economics.policies;
+const nTest = M.economics.assumptions.test_candidates;
+function renderEco() {
+  const cFn = +document.getElementById('sl-fn').value;
+  const cFp = +document.getElementById('sl-fp').value;
+  const cDft = +document.getElementById('sl-dft').value;
+  document.getElementById('lbl-fn').textContent = cFn;
+  document.getElementById('lbl-fp').textContent = cFp;
+  document.getElementById('lbl-dft').textContent = cDft;
+  document.getElementById('tbl-eco').innerHTML =
+    '<thead><tr><th>Política</th><th class="num">Tests lab</th><th class="num">DFT</th><th class="num">FN</th><th class="num">Recall LN2</th><th class="num">Coste / 1k (€)</th></tr></thead><tbody>' +
+    Object.values(pols).map(p => {
+      const tot = (p.missed_ln2_fn * cFn + p.lab_tests_run * cFp + p.dft_prescreens * cDft) * 1000 / nTest;
+      return `<tr><td><code>${p.policy}</code></td><td class="num">${p.lab_tests_run}</td><td class="num">${p.dft_prescreens}</td><td class="num">${p.missed_ln2_fn}</td><td class="num">${p.ln2_recall_pct}%</td><td class="num"><strong>€${tot.toLocaleString('es-ES', {maximumFractionDigits: 0})}</strong></td></tr>`;
+    }).join('') + '</tbody>';
+}
+['sl-fn', 'sl-fp', 'sl-dft'].forEach(id => document.getElementById(id).addEventListener('input', renderEco));
+renderEco();
+
+// Tab 5: Interactive Simulator (uses exact Ridge & IRLS+Platt coefficients)
+const simFam = document.getElementById('sim-fam');
+fams.forEach(f => { const o = document.createElement('option'); o.value = f; o.textContent = f; simFam.appendChild(o); });
+const keyFeats = M.explainability.permutation_ranking.slice(0, 6).map(d => d.feature);
+const fIdxMap = Object.fromEntries(S.feature_names.map((n, i) => [n, i]));
+const slidersDiv = document.getElementById('sim-sliders');
+keyFeats.forEach(fname => {
+  const i = fIdxMap[fname];
+  const mu = S.ridge_reg.mean[i];
+  const sd = S.ridge_reg.std[i];
+  const lo = +(mu - 2 * sd).toFixed(2);
+  const hi = +(mu + 2 * sd).toFixed(2);
+  const step = +((hi - lo) / 80).toFixed(3) || 0.1;
+  slidersDiv.innerHTML += `<div class="sim-row"><label>${fname}: <strong id="sv-${i}">${mu.toFixed(2)}</strong></label><input type="range" class="sim-sl" data-idx="${i}" min="${lo}" max="${hi}" step="${step}" value="${mu.toFixed(2)}"></div>`;
+});
+function runSim() {
+  const x = S.ridge_reg.mean.slice();
+  document.querySelectorAll('.sim-sl').forEach(el => {
+    const i = +el.dataset.idx;
+    x[i] = +el.value;
+    document.getElementById('sv-' + i).textContent = (+el.value).toFixed(2);
+  });
+  let tc = S.ridge_reg.intercept;
+  let zln = S.irls_ln2.weights[0];
+  for (let i = 0; i < x.length; i++) {
+    tc += ((x[i] - S.ridge_reg.mean[i]) / S.ridge_reg.std[i]) * S.ridge_reg.coef[i];
+    zln += ((x[i] - S.irls_ln2.mean[i]) / S.irls_ln2.std[i]) * S.irls_ln2.weights[i + 1];
+  }
+  tc = Math.max(0, tc);
+  const pRaw = 1 / (1 + Math.exp(-Math.max(-35, Math.min(35, zln))));
+  const logitP = Math.log(Math.min(1-1e-6, Math.max(1e-6, pRaw)) / (1 - Math.min(1-1e-6, Math.max(1e-6, pRaw))));
+  const pCal = 1 / (1 + Math.exp(-(S.irls_ln2.platt_a * logitP + S.irls_ln2.platt_b)));
+  const fam = simFam.value;
+  const hw = S.mondrian_90_q_by_family_k[fam] || 20;
+  const lo = Math.max(0, tc - hw).toFixed(1);
+  const hi = (tc + hw).toFixed(1);
+  const in0 = pCal <= S.ln2_mondrian_95.q0;
+  const in1 = (1 - pCal) <= S.ln2_mondrian_95.q1;
+  let act = 'DFT PRE-SCREEN';
+  if (!in0 && in1) act = 'SINTETIZAR (LN2)';
+  else if (in0 && !in1) act = 'DESCARTAR (<77K)';
+  document.getElementById('sim-output').innerHTML = [
+    [`${tc.toFixed(1)} K`, 'Estimación Ridge Tc'],
+    [`[${lo}, ${hi}] K`, `Intervalo Mondrian 90% (${fam})`],
+    [`${(pCal * 100).toFixed(1)}%`, 'Probabilidad LN2 ≥77 K'],
+    [act, 'Acción Mondrian 95%'],
+  ].map(([v, l]) => `<div class="card" style="margin:0;background:#f8fafc;"><div class="kpi-val" style="font-size:1.15rem;">${v}</div><div class="kpi-lbl">${l}</div></div>`).join('');
+}
+document.querySelectorAll('.sim-sl').forEach(el => el.addEventListener('input', runSim));
+simFam.addEventListener('change', runSim);
+runSim();
+
+// Tab 6
+const maxDrop = Math.max(...M.explainability.permutation_ranking.map(d => d.r2_drop), 0.001);
+document.getElementById('perm-bars').innerHTML = M.explainability.permutation_ranking.map(d =>
+  `<div style="margin-bottom:.45rem;"><div style="display:flex;justify-content:space-between;font-size:.82rem;"><span><code>${d.feature}</code></span><strong>ΔR² ${d.r2_drop.toFixed(4)}</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.max(2, d.r2_drop / maxDrop * 100)}%;"></div></div></div>`
+).join('');
+const cs = M.explainability.case_study;
+document.getElementById('case-box').innerHTML =
+  `<p><strong>${cs.material_id} — <code>${cs.material}</code></strong> (sistema inédito <code>${cs.chem_system}</code>, familia <strong>${cs.chemical_family}</strong>)</p>` +
+  `<p>Tc experimental: <strong>${cs.true_tc_k} K</strong> · GBT: <strong>${cs.pred_tc_gbt_k} K</strong> · Ridge: <strong>${cs.pred_tc_ridge_k} K</strong> · Intervalo Mondrian 90%: <strong>[${cs.mondrian_90_interval_k[0]}, ${cs.mondrian_90_interval_k[1]}] K</strong> (cubierto: <strong>${cs.mondrian_90_covered}</strong>)</p>` +
+  `<p>P(LN2 ≥77 K) GBT+Platt: <strong>${cs.ln2_prob_gbt}</strong> (decisión ingenua 0.50: <code>${cs.ln2_naive_050_decision}</code>) → <strong>Mondrian 95%: <code>${JSON.stringify(cs.ln2_mondrian_95_set)}</code></strong></p>`;
+
+function dl(name, content, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type}));
+  a.download = name; a.click();
+}
+document.getElementById('btn-dl-json').addEventListener('click', () => dl('supercon_metrics.json', JSON.stringify(M, null, 2), 'application/json'));
+document.getElementById('btn-dl-md').addEventListener('click', () => {
+  const md = `# Auditoría Materials Superconductor v1.0.0\n\n- Autor: ${M.author}\n- Raw rows: ${DS.total_raw_rows} (0 sintéticos)\n- GBT chem-system R²: ${ll.level3_chemsys_grouped.gbt_81.r2} (${ll.level3_chemsys_grouped.gbt_81.rmse_k} K)\n- LN2 Mondrian 95% y=1: ${ln2.conformal_95_mondrian.coverage_y1_pct}%\n- Caso: ${cs.material_id} (${cs.material}) Tc=${cs.true_tc_k}K -> Mondrian ${JSON.stringify(cs.ln2_mondrian_95_set)}\n`;
+  dl('supercon_audit.md', md, 'text/markdown');
+});
+
+// Tab 7
+document.getElementById('cite-text').textContent = DS.citation;
+document.getElementById('ledger-text').textContent = `raw_sha256=${DS.raw_sha256} | ledger_rows=${M.ledger.rows} | ledger_valid=${M.ledger.valid} | head_hash=${M.ledger.head_hash}`;
+</script>
+</body>
+</html>

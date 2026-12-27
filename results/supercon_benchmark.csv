@@ -1,0 +1,7 @@
+model_stage,formula_overlap_pct,chemsys_overlap_pct,rmse_k,mae_k,r2
+level1_raw_random_gbt,34.23,92.57,13.0,8.9,0.8566
+level2_dedup_random_gbt,0.0,89.03,13.75,9.42,0.835
+level3_mean_baseline,0.0,0.0,31.8,27.42,-0.0212
+level3_ridge_81,0.0,0.0,18.17,13.37,0.6666
+level3_gbt_top20,0.0,0.0,16.54,11.12,0.7237
+level3_gbt_81,0.0,0.0,14.95,10.0,0.7742

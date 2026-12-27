@@ -1,0 +1,884 @@
+{
+  "platform": "materials-superconductor-conformal-platform",
+  "version": "1.0.0",
+  "author": "Alejandro Montejo de Luna",
+  "dataset": {
+    "source": "UCI #464 Superconductivty Data (NIMS SuperCon)",
+    "source_url": "https://archive.ics.uci.edu/static/public/464/superconductivty+data.zip",
+    "citation": "Hamidieh, K. (2018). A data-driven statistical model for predicting the critical temperature of a superconductor. Computational Materials Science, 154, 346-354. UCI Machine Learning Repository #464 (NIMS SuperCon). https://doi.org/10.24432/C53P47 (CC BY 4.0).",
+    "raw_sha256": "87f4490d73390ff94ee01dbf0d7d32abc80b22f2c803d471765cfc46a9f6371e",
+    "total_raw_rows": 21263,
+    "synthetic_rows": 0,
+    "n_features": 81,
+    "n_element_columns": 86,
+    "max_tc_alignment_diff": 0.0,
+    "unique_formulas": 15542,
+    "unique_chem_systems": 3365,
+    "unique_canonical_stoichiometries": 15136,
+    "exact_row_duplicates": 66,
+    "repeated_formula_extra_rows": 5721,
+    "repeated_formulas_count": 2261,
+    "spread_gt_10k_count": 545,
+    "spread_gt_30k_count": 126,
+    "median_spread_repeated_k": 2.5,
+    "p90_spread_repeated_k": 21.5,
+    "proportional_stoich_collisions": 345,
+    "collision_materials_affected": 717,
+    "notable_collision_groups": [
+      [
+        "C",
+        "C1",
+        "C60",
+        "C70"
+      ],
+      [
+        "Ti0.5V0.5",
+        "Ti1V1",
+        "Ti50V50"
+      ],
+      [
+        "Pd2Sn1Y1",
+        "Pd2Y1Sn1",
+        "Y1Pd2Sn1"
+      ],
+      [
+        "Nb3Sn0.05Sn0.95",
+        "Nb3Sn0.1Sn0.9",
+        "Nb3Sn0.2Sn0.8",
+        "Nb3Sn1"
+      ],
+      [
+        "Al0.1Si0.9V3",
+        "V0.75Si0.225Al0.025",
+        "V3Si0.9Al0.1"
+      ],
+      [
+        "Al0.25Nb0.75",
+        "Al1Nb3",
+        "Al25Nb75"
+      ]
+    ],
+    "all_zero_elements": [
+      "He",
+      "Ne",
+      "Ar",
+      "Kr",
+      "Xe",
+      "Pm",
+      "Po",
+      "At",
+      "Rn"
+    ],
+    "tc_min_k": 0.00032,
+    "tc_median_k": 18.6,
+    "tc_max_k": 143.0,
+    "ln2_77k_count": 2697,
+    "ln2_77k_rate_pct": 17.35,
+    "unconv_30k_count": 6278,
+    "unconv_30k_rate_pct": 40.39,
+    "family_summary": {
+      "Cuprate": {
+        "count": 7598,
+        "pct": 48.89,
+        "mean_tc_k": 58.79,
+        "median_tc_k": 62.0,
+        "max_tc_k": 143.0,
+        "ln2_77k_count": 2686,
+        "ln2_77k_rate_pct": 35.35
+      },
+      "Iron_Based": {
+        "count": 1249,
+        "pct": 8.04,
+        "mean_tc_k": 21.14,
+        "median_tc_k": 19.0,
+        "max_tc_k": 55.6,
+        "ln2_77k_count": 0,
+        "ln2_77k_rate_pct": 0.0
+      },
+      "Boride_Carbide": {
+        "count": 778,
+        "pct": 5.01,
+        "mean_tc_k": 12.57,
+        "median_tc_k": 7.7,
+        "max_tc_k": 41.4,
+        "ln2_77k_count": 0,
+        "ln2_77k_rate_pct": 0.0
+      },
+      "Niobium_Alloy": {
+        "count": 1041,
+        "pct": 6.7,
+        "mean_tc_k": 10.0,
+        "median_tc_k": 9.02,
+        "max_tc_k": 21.0,
+        "ln2_77k_count": 0,
+        "ln2_77k_rate_pct": 0.0
+      },
+      "Other_Conventional": {
+        "count": 4876,
+        "pct": 31.37,
+        "mean_tc_k": 5.1,
+        "median_tc_k": 3.42,
+        "max_tc_k": 122.5,
+        "ln2_77k_count": 11,
+        "ln2_77k_rate_pct": 0.23
+      }
+    },
+    "top_polymorph_spreads": [
+      {
+        "material": "H2S1",
+        "chemical_family": "Other_Conventional",
+        "n_measurements": 2,
+        "tc_min_k": 60.0,
+        "tc_max_k": 185.0,
+        "tc_spread_k": 125.0,
+        "tc_median_k": 122.5
+      },
+      {
+        "material": "Tl2Ba2Cu1O6",
+        "chemical_family": "Cuprate",
+        "n_measurements": 45,
+        "tc_min_k": 10.0,
+        "tc_max_k": 117.0,
+        "tc_spread_k": 107.0,
+        "tc_median_k": 61.0
+      },
+      {
+        "material": "Y1Ba2Cu3O7",
+        "chemical_family": "Cuprate",
+        "n_measurements": 110,
+        "tc_min_k": 30.3,
+        "tc_max_k": 130.0,
+        "tc_spread_k": 99.7,
+        "tc_median_k": 89.85
+      },
+      {
+        "material": "Bi2Sr2Ca1Cu2O",
+        "chemical_family": "Cuprate",
+        "n_measurements": 44,
+        "tc_min_k": 14.6,
+        "tc_max_k": 97.0,
+        "tc_spread_k": 82.4,
+        "tc_median_k": 83.85
+      },
+      {
+        "material": "Tl1Ba2Cu1O5",
+        "chemical_family": "Cuprate",
+        "n_measurements": 2,
+        "tc_min_k": 15.0,
+        "tc_max_k": 95.0,
+        "tc_spread_k": 80.0,
+        "tc_median_k": 55.0
+      },
+      {
+        "material": "Y1Ba2Cu3O6",
+        "chemical_family": "Cuprate",
+        "n_measurements": 5,
+        "tc_min_k": 13.7,
+        "tc_max_k": 91.1,
+        "tc_spread_k": 77.4,
+        "tc_median_k": 17.6
+      },
+      {
+        "material": "Bi2Sr2Ca1Cu2O8",
+        "chemical_family": "Cuprate",
+        "n_measurements": 80,
+        "tc_min_k": 25.0,
+        "tc_max_k": 99.0,
+        "tc_spread_k": 74.0,
+        "tc_median_k": 81.75
+      },
+      {
+        "material": "Y1Ba1.5Sr0.5Cu3O",
+        "chemical_family": "Cuprate",
+        "n_measurements": 4,
+        "tc_min_k": 11.0,
+        "tc_max_k": 84.0,
+        "tc_spread_k": 73.0,
+        "tc_median_k": 44.5
+      },
+      {
+        "material": "Hg1Ba2Cu1O4",
+        "chemical_family": "Cuprate",
+        "n_measurements": 28,
+        "tc_min_k": 26.0,
+        "tc_max_k": 98.0,
+        "tc_spread_k": 72.0,
+        "tc_median_k": 84.0
+      },
+      {
+        "material": "Ca0.285Sr0.665Cu1O2",
+        "chemical_family": "Cuprate",
+        "n_measurements": 3,
+        "tc_min_k": 40.0,
+        "tc_max_k": 110.0,
+        "tc_spread_k": 70.0,
+        "tc_median_k": 100.0
+      }
+    ],
+    "split_counts": {
+      "train_chemsys_60": 9509,
+      "cal_chemsys_20": 3008,
+      "test_chemsys_20": 3025,
+      "train_systems": 2017,
+      "cal_systems": 674,
+      "test_systems": 674,
+      "chemsys_overlap_pairs": 0
+    },
+    "raw_family_counts": {
+      "Cuprate": 10532,
+      "Other_Conventional": 6522,
+      "Niobium_Alloy": 1314,
+      "Boride_Carbide": 1153,
+      "Iron_Based": 1742
+    }
+  },
+  "sql_assertions": [
+    {
+      "name": "bronze_total_21263",
+      "value": 21263,
+      "passed": true
+    },
+    {
+      "name": "exact_tc_alignment_zero_diff",
+      "value": 0,
+      "passed": true
+    },
+    {
+      "name": "gold_unique_formulas_15542",
+      "value": 15542,
+      "passed": true
+    },
+    {
+      "name": "zero_nulls_or_nonpositive_tc",
+      "value": 0,
+      "passed": true
+    },
+    {
+      "name": "zero_chemsys_overlap_splits",
+      "value": 0,
+      "passed": true
+    },
+    {
+      "name": "five_chemical_families_populated",
+      "value": 5,
+      "passed": true
+    },
+    {
+      "name": "nine_inert_elements_zero_mass",
+      "value": 9,
+      "passed": true
+    },
+    {
+      "name": "high_spread_polymorphs_audited",
+      "value": 126,
+      "passed": true
+    }
+  ],
+  "benchmark": {
+    "leakage_ladder": {
+      "level1_raw_random_gbt": {
+        "n_train": 17010,
+        "n_test": 4253,
+        "formula_overlap_pct": 34.23,
+        "chemsys_overlap_pct": 92.57,
+        "rmse_k": 13.0,
+        "mae_k": 8.9,
+        "r2": 0.8566
+      },
+      "level2_dedup_random_gbt": {
+        "n_train": 12433,
+        "n_test": 3109,
+        "formula_overlap_pct": 0.0,
+        "chemsys_overlap_pct": 89.03,
+        "rmse_k": 13.75,
+        "mae_k": 9.42,
+        "r2": 0.835
+      },
+      "level3_chemsys_grouped": {
+        "n_train": 9509,
+        "n_cal": 3008,
+        "n_test": 3025,
+        "formula_overlap_pct": 0.0,
+        "chemsys_overlap_pct": 0.0,
+        "mean_baseline": {
+          "rmse_k": 31.8,
+          "mae_k": 27.42,
+          "r2": -0.0212
+        },
+        "ridge_81": {
+          "rmse_k": 18.17,
+          "mae_k": 13.37,
+          "r2": 0.6666
+        },
+        "gbt_top20": {
+          "rmse_k": 16.54,
+          "mae_k": 11.12,
+          "r2": 0.7237
+        },
+        "gbt_81": {
+          "rmse_k": 14.95,
+          "mae_k": 10.0,
+          "r2": 0.7742
+        }
+      }
+    },
+    "cv_5fold_chemsys": {
+      "ridge_81": {
+        "r2_mean": 0.7114,
+        "r2_std": 0.0099,
+        "rmse_mean_k": 18.09,
+        "rmse_std_k": 0.47
+      },
+      "gbt_81": {
+        "r2_mean": 0.8062,
+        "r2_std": 0.019,
+        "rmse_mean_k": 14.82,
+        "rmse_std_k": 0.91,
+        "mae_mean_k": 10.15
+      }
+    },
+    "lofo_extrapolation": {
+      "Cuprate": {
+        "n_test": 7598,
+        "true_mean_k": 58.79,
+        "pred_ridge_mean_k": 16.86,
+        "pred_gbt_mean_k": 20.54,
+        "ridge": {
+          "rmse_k": 50.89,
+          "mae_k": 42.58,
+          "r2": -1.7104
+        },
+        "gbt": {
+          "rmse_k": 48.09,
+          "mae_k": 39.57,
+          "r2": -1.4206
+        },
+        "ood_pca_mahal": {
+          "auroc": 0.945,
+          "flag_rate_at_5pct_fpr": 58.69,
+          "median_in": 2.93,
+          "median_ood": 3.87
+        }
+      },
+      "Iron_Based": {
+        "n_test": 1249,
+        "true_mean_k": 21.14,
+        "pred_ridge_mean_k": 12.65,
+        "pred_gbt_mean_k": 5.9,
+        "ridge": {
+          "rmse_k": 15.73,
+          "mae_k": 12.47,
+          "r2": -0.6207
+        },
+        "gbt": {
+          "rmse_k": 19.86,
+          "mae_k": 15.97,
+          "r2": -1.5832
+        },
+        "ood_pca_mahal": {
+          "auroc": 0.6441,
+          "flag_rate_at_5pct_fpr": 0.0,
+          "median_in": 2.82,
+          "median_ood": 3.14
+        }
+      },
+      "Boride_Carbide": {
+        "n_test": 778,
+        "true_mean_k": 12.57,
+        "pred_ridge_mean_k": 16.95,
+        "pred_gbt_mean_k": 11.96,
+        "ridge": {
+          "rmse_k": 14.46,
+          "mae_k": 12.01,
+          "r2": -0.5297
+        },
+        "gbt": {
+          "rmse_k": 14.34,
+          "mae_k": 10.89,
+          "r2": -0.5041
+        },
+        "ood_pca_mahal": {
+          "auroc": 0.8075,
+          "flag_rate_at_5pct_fpr": 5.66,
+          "median_in": 2.78,
+          "median_ood": 3.56
+        }
+      },
+      "Niobium_Alloy": {
+        "n_test": 1041,
+        "true_mean_k": 10.0,
+        "pred_ridge_mean_k": 7.22,
+        "pred_gbt_mean_k": 5.31,
+        "ridge": {
+          "rmse_k": 9.31,
+          "mae_k": 7.09,
+          "r2": -1.5091
+        },
+        "gbt": {
+          "rmse_k": 8.23,
+          "mae_k": 6.48,
+          "r2": -0.9593
+        },
+        "ood_pca_mahal": {
+          "auroc": 0.68,
+          "flag_rate_at_5pct_fpr": 1.83,
+          "median_in": 2.8,
+          "median_ood": 3.19
+        }
+      }
+    },
+    "conformal_regression_90": {
+      "target_coverage_pct": 90.0,
+      "split_constant": {
+        "q_k": 22.33,
+        "overall_coverage_pct": 87.87,
+        "mean_width_k": 44.67,
+        "by_family": {
+          "Cuprate": {
+            "n_test": 1423,
+            "coverage_pct": 75.33,
+            "mean_half_width_k": 22.33
+          },
+          "Iron_Based": {
+            "n_test": 271,
+            "coverage_pct": 97.05,
+            "mean_half_width_k": 22.33
+          },
+          "Boride_Carbide": {
+            "n_test": 147,
+            "coverage_pct": 99.32,
+            "mean_half_width_k": 22.33
+          },
+          "Niobium_Alloy": {
+            "n_test": 200,
+            "coverage_pct": 100.0,
+            "mean_half_width_k": 22.33
+          },
+          "Other_Conventional": {
+            "n_test": 984,
+            "coverage_pct": 99.29,
+            "mean_half_width_k": 22.33
+          }
+        }
+      },
+      "locally_scaled_oof": {
+        "q_norm": 1.802,
+        "overall_coverage_pct": 87.67,
+        "mean_width_k": 36.97,
+        "by_family": {
+          "Cuprate": {
+            "n_test": 1423,
+            "coverage_pct": 85.59,
+            "mean_half_width_k": 28.01
+          },
+          "Iron_Based": {
+            "n_test": 271,
+            "coverage_pct": 86.35,
+            "mean_half_width_k": 14.46
+          },
+          "Boride_Carbide": {
+            "n_test": 147,
+            "coverage_pct": 91.16,
+            "mean_half_width_k": 12.64
+          },
+          "Niobium_Alloy": {
+            "n_test": 200,
+            "coverage_pct": 70.5,
+            "mean_half_width_k": 7.85
+          },
+          "Other_Conventional": {
+            "n_test": 984,
+            "coverage_pct": 94.0,
+            "mean_half_width_k": 8.85
+          }
+        }
+      },
+      "mondrian_family": {
+        "q_by_family_k": {
+          "Boride_Carbide": 11.65,
+          "Cuprate": 29.0,
+          "Iron_Based": 15.92,
+          "Niobium_Alloy": 8.82,
+          "Other_Conventional": 8.45
+        },
+        "overall_coverage_pct": 85.98,
+        "mean_width_k": 37.94,
+        "by_family": {
+          "Cuprate": {
+            "n_test": 1423,
+            "coverage_pct": 85.03,
+            "mean_half_width_k": 29.0
+          },
+          "Iron_Based": {
+            "n_test": 271,
+            "coverage_pct": 86.72,
+            "mean_half_width_k": 15.92
+          },
+          "Boride_Carbide": {
+            "n_test": 147,
+            "coverage_pct": 80.95,
+            "mean_half_width_k": 11.65
+          },
+          "Niobium_Alloy": {
+            "n_test": 200,
+            "coverage_pct": 83.5,
+            "mean_half_width_k": 8.82
+          },
+          "Other_Conventional": {
+            "n_test": 984,
+            "coverage_pct": 88.41,
+            "mean_half_width_k": 8.45
+          }
+        }
+      }
+    },
+    "ln2_screening_77k": {
+      "threshold_k": 77.0,
+      "test_n": 3025,
+      "test_positive_count": 423,
+      "test_positive_rate_pct": 13.98,
+      "irls_platt": {
+        "roc_auc": 0.9414,
+        "pr_auc": 0.6835,
+        "ece": 0.0229,
+        "ece_raw": 0.0402,
+        "brier": 0.0677
+      },
+      "gbt_platt": {
+        "roc_auc": 0.9466,
+        "pr_auc": 0.7066,
+        "ece": 0.0195,
+        "ece_raw": 0.0354,
+        "brier": 0.0643
+      },
+      "conformal_95_marginal": {
+        "alpha": 0.05,
+        "target_coverage_pct": 95.0,
+        "mondrian": false,
+        "empty_set_policy": "ESCALATE_TO_DFT_PRESCREEN",
+        "q0": 0.6031,
+        "q1": 0.6031,
+        "overall_coverage_pct": 94.35,
+        "coverage_y0_pct": 97.16,
+        "coverage_y1_pct": 77.07,
+        "hitl_dft_pct": 8.53,
+        "empty_set_pct": 0.0
+      },
+      "conformal_95_mondrian": {
+        "alpha": 0.05,
+        "target_coverage_pct": 95.0,
+        "mondrian": true,
+        "empty_set_policy": "ESCALATE_TO_DFT_PRESCREEN",
+        "q0": 0.4663,
+        "q1": 0.8876,
+        "overall_coverage_pct": 94.02,
+        "coverage_y0_pct": 93.47,
+        "coverage_y1_pct": 97.4,
+        "hitl_dft_pct": 16.17,
+        "empty_set_pct": 0.0
+      }
+    }
+  },
+  "economics": {
+    "disclaimer": "Tarifas ilustrativas de I+D para docencia y simulación (€12,000 descubrimiento Tc≥77K perdido, €600 síntesis/criostato por candidato, €45 pre-cribado DFT conformal); NO son precios reales de laboratorio. La política Mondrian+HITL supone que el pre-cribado DFT resuelve con precisión los conjuntos ambiguos {0,1}.",
+    "assumptions": {
+      "test_candidates": 3025,
+      "test_ln2_positives": 423,
+      "missed_ln2_eur": 12000.0,
+      "synthesis_test_eur": 600.0,
+      "dft_prescreen_eur": 45.0,
+      "bayes_p_star": 0.05
+    },
+    "policies": {
+      "synthesize_none": {
+        "policy": "synthesize_none",
+        "lab_tests_run": 0,
+        "dft_prescreens": 0,
+        "missed_ln2_fn": 423,
+        "ln2_recall_pct": 0.0,
+        "total_cost_eur": 5076000.0,
+        "cost_per_1k_eur": 1678016.53
+      },
+      "synthesize_all": {
+        "policy": "synthesize_all",
+        "lab_tests_run": 3025,
+        "dft_prescreens": 0,
+        "missed_ln2_fn": 0,
+        "ln2_recall_pct": 100.0,
+        "total_cost_eur": 1815000.0,
+        "cost_per_1k_eur": 600000.0
+      },
+      "cuprate_heuristic": {
+        "policy": "cuprate_heuristic",
+        "lab_tests_run": 1423,
+        "dft_prescreens": 0,
+        "missed_ln2_fn": 2,
+        "ln2_recall_pct": 99.53,
+        "total_cost_eur": 877800.0,
+        "cost_per_1k_eur": 290181.82
+      },
+      "gbt_050": {
+        "policy": "gbt_050",
+        "lab_tests_run": 410,
+        "dft_prescreens": 0,
+        "missed_ln2_fn": 152,
+        "ln2_recall_pct": 64.07,
+        "total_cost_eur": 2070000.0,
+        "cost_per_1k_eur": 684297.52
+      },
+      "irls_bayes_pstar": {
+        "policy": "irls_bayes_pstar",
+        "lab_tests_run": 1135,
+        "dft_prescreens": 0,
+        "missed_ln2_fn": 8,
+        "ln2_recall_pct": 98.11,
+        "total_cost_eur": 777000.0,
+        "cost_per_1k_eur": 256859.5
+      },
+      "gbt_bayes_pstar": {
+        "policy": "gbt_bayes_pstar",
+        "lab_tests_run": 1072,
+        "dft_prescreens": 0,
+        "missed_ln2_fn": 7,
+        "ln2_recall_pct": 98.35,
+        "total_cost_eur": 727200.0,
+        "cost_per_1k_eur": 240396.69
+      },
+      "gbt_mondrian95_hitl": {
+        "policy": "gbt_mondrian95_hitl",
+        "lab_tests_run": 459,
+        "dft_prescreens": 489,
+        "missed_ln2_fn": 11,
+        "ln2_recall_pct": 97.4,
+        "total_cost_eur": 429405.0,
+        "cost_per_1k_eur": 141952.07
+      }
+    }
+  },
+  "equity": {
+    "note": "Auditoría de consistencia científica por familia química y régimen de Tc (sin atributos humanos protegidos).",
+    "by_chemical_family": [
+      {
+        "chemical_family": "Cuprate",
+        "n_test": 1423,
+        "true_mean_k": 54.79,
+        "rmse_k": 20.27,
+        "mae_k": 15.38,
+        "r2": 0.536,
+        "split_cov_pct": 75.33,
+        "scaled_cov_pct": 85.59,
+        "mondrian_cov_pct": 85.03,
+        "mondrian_hw_k": 29.0
+      },
+      {
+        "chemical_family": "Iron_Based",
+        "n_test": 271,
+        "true_mean_k": 20.18,
+        "rmse_k": 10.52,
+        "mae_k": 8.32,
+        "r2": 0.2202,
+        "split_cov_pct": 97.05,
+        "scaled_cov_pct": 86.35,
+        "mondrian_cov_pct": 86.72,
+        "mondrian_hw_k": 15.92
+      },
+      {
+        "chemical_family": "Boride_Carbide",
+        "n_test": 147,
+        "true_mean_k": 15.42,
+        "rmse_k": 8.51,
+        "mae_k": 6.91,
+        "r2": 0.5807,
+        "split_cov_pct": 99.32,
+        "scaled_cov_pct": 91.16,
+        "mondrian_cov_pct": 80.95,
+        "mondrian_hw_k": 11.65
+      },
+      {
+        "chemical_family": "Niobium_Alloy",
+        "n_test": 200,
+        "true_mean_k": 11.72,
+        "rmse_k": 6.39,
+        "mae_k": 5.48,
+        "r2": 0.0841,
+        "split_cov_pct": 100.0,
+        "scaled_cov_pct": 70.5,
+        "mondrian_cov_pct": 83.5,
+        "mondrian_hw_k": 8.82
+      },
+      {
+        "chemical_family": "Other_Conventional",
+        "n_test": 984,
+        "true_mean_k": 4.85,
+        "rmse_k": 6.63,
+        "mae_k": 4.05,
+        "r2": 0.0002,
+        "split_cov_pct": 99.29,
+        "scaled_cov_pct": 94.0,
+        "mondrian_cov_pct": 88.41,
+        "mondrian_hw_k": 8.45
+      }
+    ],
+    "by_tc_regime": [
+      {
+        "regime": "Cryogenic (<10 K)",
+        "n_test": 1148,
+        "mae_k": 4.64,
+        "rmse_k": 8.16,
+        "bias_k": 3.58,
+        "mondrian_cov_pct": 91.2,
+        "split_cov_pct": 98.69
+      },
+      {
+        "regime": "Intermediate (10-30 K)",
+        "n_test": 738,
+        "mae_k": 11.14,
+        "rmse_k": 16.94,
+        "bias_k": 4.93,
+        "mondrian_cov_pct": 80.08,
+        "split_cov_pct": 85.37
+      },
+      {
+        "regime": "High-Tc (30-77 K)",
+        "n_test": 716,
+        "mae_k": 14.09,
+        "rmse_k": 17.47,
+        "bias_k": 4.59,
+        "mondrian_cov_pct": 82.96,
+        "split_cov_pct": 81.42
+      },
+      {
+        "regime": "Liquid-N2 (>=77 K)",
+        "n_test": 423,
+        "mae_k": 15.62,
+        "rmse_k": 20.02,
+        "bias_k": -13.98,
+        "mondrian_cov_pct": 87.23,
+        "split_cov_pct": 73.76
+      }
+    ],
+    "polymorph_uncertainty_floor": {
+      "test_mae_k": 10.0,
+      "repeated_formula_median_spread_k": 2.5,
+      "repeated_formula_p90_spread_k": 21.5,
+      "note": "Incluso un oráculo perfecto basado solo en composición tendría dispersión irreducible cuando la misma fórmula presenta distintos polimorfos, dopajes de oxígeno o presiones."
+    }
+  },
+  "explainability": {
+    "base_r2": 0.7742,
+    "permutation_ranking": [
+      {
+        "feature": "range_atomic_radius",
+        "r2_drop": 0.13206
+      },
+      {
+        "feature": "wtd_std_ThermalConductivity",
+        "r2_drop": 0.07379
+      },
+      {
+        "feature": "wtd_mean_Valence",
+        "r2_drop": 0.05014
+      },
+      {
+        "feature": "wtd_entropy_ThermalConductivity",
+        "r2_drop": 0.02547
+      },
+      {
+        "feature": "std_atomic_mass",
+        "r2_drop": 0.02378
+      },
+      {
+        "feature": "wtd_mean_ThermalConductivity",
+        "r2_drop": 0.01922
+      },
+      {
+        "feature": "wtd_std_ElectronAffinity",
+        "r2_drop": 0.01723
+      },
+      {
+        "feature": "wtd_gmean_ElectronAffinity",
+        "r2_drop": 0.0143
+      },
+      {
+        "feature": "range_atomic_mass",
+        "r2_drop": 0.00755
+      },
+      {
+        "feature": "std_Valence",
+        "r2_drop": 0.00555
+      },
+      {
+        "feature": "gmean_Valence",
+        "r2_drop": 0.00478
+      },
+      {
+        "feature": "std_FusionHeat",
+        "r2_drop": 0.00412
+      }
+    ],
+    "case_study": {
+      "material_id": "MAT-05007",
+      "material": "Ge0.4Cu0.6Sr2Ca1.7Y0.3Cu3O9.3",
+      "chem_system": "O-Ca-Cu-Ge-Sr-Y",
+      "chemical_family": "Cuprate",
+      "n_measurements": 1,
+      "true_tc_k": 77.0,
+      "pred_tc_gbt_k": 63.31,
+      "pred_tc_ridge_k": 75.25,
+      "mondrian_90_interval_k": [
+        34.31,
+        92.32
+      ],
+      "mondrian_90_covered": true,
+      "ln2_prob_gbt": 0.351,
+      "ln2_prob_irls": 0.1121,
+      "ln2_naive_050_decision": "<77K",
+      "ln2_mondrian_95_set": [
+        "<77K",
+        ">=77K"
+      ],
+      "top_contributions": [
+        {
+          "feature": "wtd_mean_atomic_radius",
+          "value": 106.9249,
+          "ridge_delta_k": -19.02
+        },
+        {
+          "feature": "entropy_atomic_mass",
+          "value": 1.6848,
+          "ridge_delta_k": -16.05
+        },
+        {
+          "feature": "range_fie",
+          "value": 764.1,
+          "ridge_delta_k": 11.48
+        },
+        {
+          "feature": "wtd_gmean_atomic_radius",
+          "value": 86.6487,
+          "ridge_delta_k": 10.65
+        },
+        {
+          "feature": "wtd_entropy_FusionHeat",
+          "value": 1.4031,
+          "ridge_delta_k": 10.23
+        },
+        {
+          "feature": "wtd_mean_ThermalConductivity",
+          "value": 108.6328,
+          "ridge_delta_k": 10.04
+        }
+      ]
+    }
+  },
+  "charts": [
+    "supercon_leakage_and_lofo.png",
+    "supercon_conformal_and_ln2.png",
+    "supercon_regimes_and_case.png"
+  ],
+  "ledger": {
+    "valid": true,
+    "rows": 55,
+    "head_hash": "de13089157abff42f67bfeb7dafd3c4b28188e6e92e670fdc60dd47e421df548"
+  }
+}
